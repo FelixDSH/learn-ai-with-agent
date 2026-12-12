@@ -3,6 +3,12 @@
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)。
 所有关卡均使用稳定 ID（如 `T1-01`、`T3-02`），版本升级不会破坏学习者已有的本地进度或存档卡。
 
+## [1.0.3] - 2026-12-13
+
+### Added (SkillHub 官方商店上架规范适配)
+- 按腾讯 SkillHub 官方发布规范（`skillhub.cn/ai/release.md`）在 `SKILL.md` frontmatter 补齐必填与推荐字段：`slug`、`displayName`、`version`、`summary`、`tags`、`license`、`homepage`，同时 100% 保持 `agentskills.io`（`name`/`description`）跨端兼容。
+- `tools/validate_curriculum.py` 新增 SkillHub 必填字段与 SemVer / kebab-case 校验。
+
 ## [1.0.2] - 2026-12-13
 
 ### Improved (v1.0.1 零基础真机压测体验微调)

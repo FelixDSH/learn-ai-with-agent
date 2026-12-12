@@ -22,6 +22,9 @@ def _make_valid_repo(root: Path) -> None:
     (skill_dir / "SKILL.md").write_text(
         "---\n"
         "name: learn-ai-with-agent\n"
+        "slug: learn-ai-with-agent\n"
+        "displayName: AI 指挥官开源伴学私教\n"
+        "version: 1.0.3\n"
         "description: Use when a user wants to learn AI systematically with an interactive coach.\n"
         "---\n\n"
         "# Learn AI With Agent\n\n"
@@ -157,6 +160,9 @@ class ValidateCurriculumTests(unittest.TestCase):
             self.assertTrue(any("description" in e.lower() and "1024" in e for e in errors), errors)
             self.assertTrue(any("300 lines" in e.lower() for e in errors), errors)
             self.assertTrue(any("v1.0.1 invariant" in e.lower() for e in errors), errors)
+            self.assertTrue(any("slug" in e.lower() for e in errors), errors)
+            self.assertTrue(any("displayname" in e.lower() for e in errors), errors)
+            self.assertTrue(any("version" in e.lower() for e in errors), errors)
 
     def test_rejects_broken_relative_markdown_link_in_readme_and_escaping_skill_link(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

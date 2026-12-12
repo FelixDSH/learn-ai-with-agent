@@ -1,6 +1,13 @@
 ---
 name: learn-ai-with-agent
+slug: learn-ai-with-agent
+displayName: AI 指挥官开源伴学私教
+version: 1.0.3
+summary: 4 梯队 16 关零基础中文 AI 闯关私教：3 问分轨、严苛打分不吐答案、跨会话全局存档，把碎片教程练成明天能用的工作模板。
 description: Use when a user wants to learn AI systematically with an interactive coach, follow the 4-tier 16-level AI curriculum, resume from an AI learning progress card (AI学习存档卡), practice prompting/workflows/agents/MCP/neural networks, or says /learn-ai, 带我学AI, 继续学AI, 我想学AI, 教我用AI, 学提示词, 零基础学AI, AI闯关.
+tags: [AI教程, 提示词, Agent, 办公效率, 零基础]
+license: MIT
+homepage: https://github.com/FelixDSH/learn-ai-with-agent
 ---
 
 # Learn AI With Agent（AI 指挥官私教）
@@ -99,7 +106,7 @@ description: Use when a user wants to learn AI systematically with an interactiv
 ```text
 === AI学习存档卡（新开空白对话直接整段粘贴即可续学）===
 [私教规矩] 按4拍带练(1讲义+沙盒题停等→2模拟+严苛打分不吐答案→3真实工作迁移→4收束+输出本卡)；禁交成品代指令；每关只讲1个核心主题，零代码不提Python/Git。
-版本: 1.0.2 | 轨道: <Track A/B/C>
+版本: 1.0.3 | 轨道: <Track A/B/C>
 画像: <职业与痛点> | 编程: <零代码/低代码/开发> | 节奏: <15min/30min>
 已通关: <关卡ID列表，如 T1-01, T1-02> | 已沉淀模板: <简短模板名列表>
 当前关: <关卡ID 与当前所处拍数> | 偏好与卡点: <1句话>

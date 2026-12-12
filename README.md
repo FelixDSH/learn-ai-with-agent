@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Zero Scripts](https://img.shields.io/badge/Skill%20Package-Zero%20Scripts%20%7C%20Offline%20Ready-blue)
 ![Levels](https://img.shields.io/badge/Curriculum-4%20Tiers%20%7C%2016%20Levels-orange)
-![Version](https://img.shields.io/badge/Version-v1.0.2-brightgreen)
+![Version](https://img.shields.io/badge/Version-v1.0.3-brightgreen)
 
 ---
 
@@ -32,7 +32,7 @@
 ## 1 分钟安装与开始学习（按你的使用设备选 1 条）
 
 ### 方式 1：腾讯 WorkBuddy 等桌面小白首选（离线 `.zip` 拖入 · 零 Git · 免翻墙 · 走安全扫描）
-1. 在本仓库右侧 **Releases** 下载最新的 `learn-ai-with-agent-v1.0.2.zip`（如不便直连 GitHub，也可从作者网盘/社群获取同版离线 `.zip`）；
+1. 在本仓库右侧 **Releases** 下载最新的 `learn-ai-with-agent-v1.0.3.zip`（如不便直连 GitHub，也可从作者网盘/社群获取同版离线 `.zip`）；
 2. 打开 **WorkBuddy** → 左侧点击 **「专家·技能·连接器」** → 顶部切换到 **「技能」** → 点击右上角 **「+ 添加技能」** → 选择 **「上传技能」** → **「选择 ZIP 文件」** 选中刚下载的压缩包（1–2 秒通过官方安全扫描显示绿标后点 **「继续安装」** 即完成；若右上角已安装数字短暂延迟，切一下页面即可看到；也可手动解压到 `C:\Users\<你的用户名>\.workbuddy\skills\learn-ai-with-agent\`）；
 3. 新开一个空白对话，发一句：**「带我学 AI」**（或直接大白话问「怎么开始学 AI」），回答 3 个问题即可开练！
 4. **续学技巧**：学完一关后，下次点「新建任务」直接发 **「继续学AI」**，系统自动从 `C:\Users\<你的用户名>\Documents\ai-learning-workspace\progress.md` 读档接续下一关。

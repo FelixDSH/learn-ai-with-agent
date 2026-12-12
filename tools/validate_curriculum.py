@@ -57,6 +57,8 @@ REQUIRED_SKILL_MARKERS = (
 )
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 BARE_RELATIVE_WORKSPACE_RE = re.compile(r"(?<![/\\~])ai-learning-workspace/my-toolkit/")
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 
 
 def _strip_inline_comment(raw: str) -> str:
@@ -237,6 +239,14 @@ def validate_repo(repo_root: Path) -> list[str]:
                 errors.append(
                     f"SKILL.md frontmatter description exceeds 1024 chars ({len(desc)} chars)"
                 )
+            slug = fm.get("slug", "")
+            if not slug or not (2 <= len(slug) <= 128) or not SLUG_RE.match(slug):
+                errors.append(f"SKILL.md frontmatter slug must be valid kebab-case (2-128 chars), got '{slug}'")
+            if not fm.get("displayName", "").strip():
+                errors.append("SKILL.md frontmatter displayName is required for SkillHub")
+            ver = fm.get("version", "")
+            if not ver or not SEMVER_RE.match(ver):
+                errors.append(f"SKILL.md frontmatter version must be valid SemVer, got '{ver}'")
         for marker, label in REQUIRED_SKILL_MARKERS:
             if marker not in skill_text:
                 errors.append(f"SKILL.md missing required v1.0.1 invariant ({label}): '{marker}'")
