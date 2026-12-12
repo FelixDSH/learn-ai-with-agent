@@ -1,0 +1,164 @@
+curriculum_version: "1.0.0"
+skill_name: "learn-ai-with-agent"
+default_language: "zh-CN"
+
+tracks:
+  - id: track-a
+    name: "零代码职场指挥官"
+    audience: "零编程基础、希望立刻用 AI 提升日常办公/写作/调研/营销效率的普通人"
+    levels: [T1-01, T1-02, T1-03, T1-04, T2-01, T2-02, T2-03, T3-01]
+
+  - id: track-b
+    name: "AI 工作流与 Agent 搭建者"
+    audience: "产品/运营/效率玩家/准开发者，想搭建可复用工作流、接 MCP 和指挥 Agent"
+    levels: [T1-01, T1-02, T1-03, T1-04, T2-02, T2-03, T2-04, T3-01, T3-02, T3-03, T3-04, T3-05]
+
+  - id: track-c
+    name: "全栈工程与底层进阶"
+    audience: "开发者或希望完整吃透多 Agent 工程实战与神经网络底层原理的学习者"
+    levels: [T2-04, T3-01, T3-02, T3-03, T3-04, T3-05, T4-01, T4-02, T4-03]
+
+levels:
+  - id: T1-01
+    tier: 1
+    title: "告别猜谜：清晰指令与角色设定"
+    file: "curriculum/tier1-prompt/T1-01-clear-role.md"
+    minutes: 15
+    code_level: "零代码"
+    tracks: [track-a, track-b]
+    prerequisites: []
+
+  - id: T1-02
+    tier: 1
+    title: "分隔符、结构化输出与格式控制"
+    file: "curriculum/tier1-prompt/T1-02-structure-delimiters.md"
+    minutes: 20
+    code_level: "零代码"
+    tracks: [track-a, track-b]
+    prerequisites: [T1-01]
+
+  - id: T1-03
+    tier: 1
+    title: "少样本示范（Few-Shot）与分步思考（CoT）"
+    file: "curriculum/tier1-prompt/T1-03-fewshot-cot.md"
+    minutes: 20
+    code_level: "零代码"
+    tracks: [track-a, track-b]
+    prerequisites: [T1-02]
+
+  - id: T1-04
+    tier: 1
+    title: "降幻觉、组合配方与搭建个人提示词库"
+    file: "curriculum/tier1-prompt/T1-04-hallucination-recipes.md"
+    minutes: 20
+    code_level: "零代码"
+    tracks: [track-a, track-b]
+    prerequisites: [T1-03]
+
+  - id: T2-01
+    tier: 2
+    title: "AI 流畅度与 4D 协作心智（从提问到委派）"
+    file: "curriculum/tier2-foundations/T2-01-ai-fluency-4d.md"
+    minutes: 15
+    code_level: "零代码"
+    tracks: [track-a]
+    prerequisites: [T1-04]
+
+  - id: T2-02
+    tier: 2
+    title: "看懂 AI 能力边界：Token、上下文与 RAG"
+    file: "curriculum/tier2-foundations/T2-02-llm-boundaries-rag.md"
+    minutes: 20
+    code_level: "零代码"
+    tracks: [track-a, track-b]
+    prerequisites: [T1-04]
+
+  - id: T2-03
+    tier: 2
+    title: "真实工作流提效：写作、调研、营销与自动化"
+    file: "curriculum/tier2-foundations/T2-03-work-automation.md"
+    minutes: 25
+    code_level: "零代码"
+    tracks: [track-a, track-b]
+    prerequisites: [T2-02]
+
+  - id: T2-04
+    tier: 2
+    title: "跨过门槛：看懂 API 配方与零基础改跑小工具"
+    file: "curriculum/tier2-foundations/T2-04-api-cookbook-miniapp.md"
+    minutes: 25
+    code_level: "低代码（可聊天模拟）"
+    tracks: [track-b, track-c]
+    prerequisites: [T2-02]
+
+  - id: T3-01
+    tier: 3
+    title: "智能体本质：感知—规划—工具调用—记忆循环"
+    file: "curriculum/tier3-agents/T3-01-agent-loop-tools.md"
+    minutes: 20
+    code_level: "零代码（含可选代码）"
+    tracks: [track-a, track-b, track-c]
+    prerequisites: [T2-03]
+
+  - id: T3-02
+    tier: 3
+    title: "MCP 协议实战：给 AI 接上外部工具与数据"
+    file: "curriculum/tier3-agents/T3-02-mcp-protocol.md"
+    minutes: 25
+    code_level: "低代码/配置"
+    tracks: [track-b, track-c]
+    prerequisites: [T3-01]
+
+  - id: T3-03
+    tier: 3
+    title: "用 Agent 做软件工程：拆需求、写代码与验收闭环"
+    file: "curriculum/tier3-agents/T3-03-agent-software-eng.md"
+    minutes: 25
+    code_level: "需 Coding Agent（可模拟）"
+    tracks: [track-b, track-c]
+    prerequisites: [T3-01]
+
+  - id: T3-04
+    tier: 3
+    title: "多 Agent 团队编排：分工、交接与防失控"
+    file: "curriculum/tier3-agents/T3-04-multi-agent-orchestration.md"
+    minutes: 25
+    code_level: "架构设计 + 可选代码"
+    tracks: [track-b, track-c]
+    prerequisites: [T3-01]
+
+  - id: T3-05
+    tier: 3
+    title: "毕业实战：拆解并复刻一个真实 LLM 应用"
+    file: "curriculum/tier3-agents/T3-05-capstone-llm-app.md"
+    minutes: 30
+    code_level: "可选零代码原型或代码"
+    tracks: [track-b, track-c]
+    prerequisites: [T3-02, T3-04]
+
+  - id: T4-01
+    tier: 4
+    title: "神经网络如何「学会」：直觉理解梯度与反向传播"
+    file: "curriculum/tier4-internals/T4-01-backprop-micrograd.md"
+    minutes: 20
+    code_level: "直觉零代码 + 可选 Python"
+    tracks: [track-c]
+    prerequisites: []
+
+  - id: T4-02
+    tier: 4
+    title: "语言模型如何预测下一个字：Embedding 与训练直觉"
+    file: "curriculum/tier4-internals/T4-02-language-models-embeddings.md"
+    minutes: 20
+    code_level: "直觉零代码 + 可选 Python"
+    tracks: [track-c]
+    prerequisites: [T4-01]
+
+  - id: T4-03
+    tier: 4
+    title: "拆开 GPT 黑盒：注意力机制与 Transformer 积木"
+    file: "curriculum/tier4-internals/T4-03-transformer-attention.md"
+    minutes: 25
+    code_level: "直觉零代码 + 可选 Python"
+    tracks: [track-c]
+    prerequisites: [T4-02]

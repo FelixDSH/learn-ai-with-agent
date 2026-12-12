@@ -1,0 +1,17 @@
+# Local build / release outputs
+dist/
+*.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Personal learner workspace (never commit personal progress)
+ai-learning-workspace/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
