@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 from tools.build_release_zip import build_skill_zip
-from tools.validate_curriculum import validate_repo
+from tools.validate_curriculum import parse_index_yaml, validate_repo
 
 
 def _make_valid_repo(root: Path) -> None:
@@ -25,12 +25,16 @@ def _make_valid_repo(root: Path) -> None:
         "description: Use when a user wants to learn AI systematically with an interactive coach.\n"
         "---\n\n"
         "# Learn AI With Agent\n\n"
-        "Follow progressive disclosure.\n",
+        "相对于本 SKILL.md 所在的 Skill 安装目录。\n"
+        "固定全局路径 ~/Documents/ai-learning-workspace/。\n"
+        "严禁调用 conversation_search。\n"
+        "下一关请新开空白对话继续。\n"
+        "禁止直接交成品文案冒充指令。\n",
         encoding="utf-8",
     )
 
     (skill_dir / "curriculum" / "index.yaml").write_text(
-        'curriculum_version: "1.0.0"\n'
+        'curriculum_version: "1.0.1" # current version\n'
         "tracks:\n"
         "  - id: track-a\n"
         '    name: "零代码职场指挥官"\n'
@@ -59,7 +63,7 @@ def _make_valid_repo(root: Path) -> None:
         "## 2. 本关目标\n学完就能写清指令。\n\n"
         "## 3. 3 分钟核心讲义\n清晰指令最重要。\n\n"
         "## 4. 聊天框沙盒闯关\n题目内容。\n\n### 通关标准\n- 明确角色\n\n"
-        "## 5. 真实工作迁移任务\n套用你的真实工作。\n\n"
+        "## 5. 真实工作迁移任务\n保存到 `~/Documents/ai-learning-workspace/my-toolkit/T1-01-demo.md`。\n\n"
         "## 6. 进阶动手实验室（可选）\n去官方仓库看一看。\n\n"
         "## 7. 官方延伸阅读\n- https://github.com/anthropics/prompt-eng-interactive-tutorial\n",
         encoding="utf-8",
@@ -101,6 +105,33 @@ class ValidateCurriculumTests(unittest.TestCase):
             self.assertTrue(any("missing required section" in e.lower() for e in errors), errors)
             self.assertTrue(any("通关标准" in e for e in errors), errors)
 
+    def test_rejects_bare_relative_workspace_save_path_in_level(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_valid_repo(root)
+            level = root / "skills" / "learn-ai-with-agent" / "curriculum" / "tier1-prompt" / "T1-01-demo.md"
+            level.write_text(
+                level.read_text(encoding="utf-8").replace(
+                    "~/Documents/ai-learning-workspace/my-toolkit/",
+                    "ai-learning-workspace/my-toolkit/",
+                ),
+                encoding="utf-8",
+            )
+            errors = validate_repo(root)
+            self.assertTrue(any("bare relative" in e.lower() for e in errors), errors)
+
+    def test_rejects_bidirectional_track_level_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_valid_repo(root)
+            idx = root / "skills" / "learn-ai-with-agent" / "curriculum" / "index.yaml"
+            idx.write_text(
+                idx.read_text(encoding="utf-8").replace("levels: [T1-01]", "levels: []"),
+                encoding="utf-8",
+            )
+            errors = validate_repo(root)
+            self.assertTrue(any("bidirectional mismatch" in e.lower() for e in errors), errors)
+
     def test_rejects_unknown_prerequisite_id(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -113,7 +144,7 @@ class ValidateCurriculumTests(unittest.TestCase):
             errors = validate_repo(root)
             self.assertTrue(any("unknown prerequisite" in e.lower() for e in errors), errors)
 
-    def test_rejects_skill_md_over_line_or_description_budget(self) -> None:
+    def test_rejects_skill_md_over_line_or_description_budget_and_missing_invariants(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _make_valid_repo(root)
@@ -125,8 +156,9 @@ class ValidateCurriculumTests(unittest.TestCase):
             errors = validate_repo(root)
             self.assertTrue(any("description" in e.lower() and "1024" in e for e in errors), errors)
             self.assertTrue(any("300 lines" in e.lower() for e in errors), errors)
+            self.assertTrue(any("v1.0.1 invariant" in e.lower() for e in errors), errors)
 
-    def test_rejects_broken_relative_markdown_link_in_readme(self) -> None:
+    def test_rejects_broken_relative_markdown_link_in_readme_and_escaping_skill_link(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _make_valid_repo(root)
@@ -134,17 +166,34 @@ class ValidateCurriculumTests(unittest.TestCase):
                 "# Demo\n\n[Broken](skills/learn-ai-with-agent/curriculum/does-not-exist.md)\n",
                 encoding="utf-8",
             )
+            src = root / "skills" / "learn-ai-with-agent" / "curriculum" / "sources.md"
+            src.write_text("# Sources\n\n[Escape](../../../README.md)\n", encoding="utf-8")
             errors = validate_repo(root)
             self.assertTrue(any("broken relative link" in e.lower() for e in errors), errors)
+            self.assertTrue(any("escapes skill directory" in e.lower() for e in errors), errors)
+
+    def test_parse_index_yaml_strips_inline_comments(self) -> None:
+        parsed = parse_index_yaml(
+            'curriculum_version: "1.0.1" # note\n'
+            "tracks:\n"
+            "  - id: track-a # comment\n"
+            "    levels: [T1-01] # inline list comment\n"
+            "levels:\n"
+            "  - id: T1-01\n"
+            "    minutes: 15 # mins\n"
+            "    tracks: [track-a]\n"
+        )
+        self.assertEqual(parsed["curriculum_version"], "1.0.1")
+        self.assertEqual(parsed["tracks"][0]["levels"], ["T1-01"])
+        self.assertEqual(parsed["levels"][0]["minutes"], 15)
 
     def test_build_skill_zip_creates_clean_nested_archive(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _make_valid_repo(root)
-            # Add a repo-level dev script outside skills/ to ensure it is NOT included
             (root / "tools").mkdir()
             (root / "tools" / "dev_only.py").write_text("print('dev')\n", encoding="utf-8")
-            zip_path = build_skill_zip(root, "v1.0.0")
+            zip_path = build_skill_zip(root, "v1.0.1")
             self.assertTrue(zip_path.is_file())
             with zipfile.ZipFile(zip_path, "r") as zf:
                 names = zf.namelist()
@@ -155,7 +204,7 @@ class ValidateCurriculumTests(unittest.TestCase):
     def test_build_release_zip_cli_script_invocation_works(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
         proc = subprocess.run(
-            [sys.executable, str(repo_root / "tools" / "build_release_zip.py"), "v1.0.0"],
+            [sys.executable, str(repo_root / "tools" / "build_release_zip.py"), "v1.0.1"],
             cwd=str(repo_root),
             capture_output=True,
             text=True,

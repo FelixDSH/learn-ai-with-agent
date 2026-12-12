@@ -10,11 +10,11 @@
 | 预计耗时 | 25 分钟 |
 | 代码门槛 | 需 Coding Agent（可模拟） |
 | 前置关卡 | `T3-01` |
-| 对应官方源 | Anthropic Academy (`academy.claude.com`)、Anthropic Courses (`anthropics/courses`) |
+| 对应官方源 | Anthropic Academy (`academy.claude.com`)、Anthropic Courses (`anthropics/courses`，已归档) |
 
 ## 2. 本关目标
 
-学完这一关，你能**像技术负责人一样驾驭 Coding Agent（如 Claude Code、Cursor、Qwen Code 等）**：先写清项目规则文件、强制「先出方案再动代码」、把需求切小并绑定自动化验收标准，做到**哪怕不手敲每行代码也能稳稳控住质量**。
+学完这一关，你能**像技术负责人一样驾驭 Coding Agent（如腾讯 WorkBuddy、Qwen Code、Trae、Cursor、Claude Code 等）**：先写清项目规则文件、强制「先出方案再动代码」、把需求切小并绑定自动化验收标准，做到**哪怕不手敲每行代码也能稳稳控住质量**。
 
 ## 3. 3 分钟核心讲义
 
@@ -36,9 +36,21 @@
 
 > **Agent 教学指令**：不要提前泄露答案。先抛出情景题，本关完全支持在聊天框内模拟演练（学习者扮演指挥官，你扮演略带「急着写代码」冲动的 Coding Agent）。先看学习者写出的工程任务包，模拟指出需求里会引发返工的模糊点，再逐条对照「通关标准」评分。
 
-**情景题**：假设你有一个现有的小工具项目（比如一个个人记账网页，或一个 Python 发票整理脚本），现在要让 Coding Agent 新增一个功能：**「支持把本月记录导出为 CSV 表格，并且允许按分类筛选」**。
+**情景题**：假设你维护着下面这个极简 Python 账单小仓库（即使你当前在纯聊天框学习，也能直接对照这份 3 文件快照来写规则和验收标准），现在要让 Coding Agent 新增一个功能：**「支持把本月记录导出为 CSV 表格，并且允许按分类筛选」**。
 
-你手里暂时不用真写代码，请在聊天框里直接写出你发给 Coding Agent 的**「开工任务指令包」**，必须包含以下 4 个部分：
+```text
+mini-ledger/
+├── app.py           # Python 3.11 命令行入口；已有函数：
+│                    #   load_records(csv_path) -> list[dict]（读取订单列表）
+│                    #   print_monthly_total(records, month)（打印月度汇总，现有核心功能不可破坏）
+├── orders.csv       # UTF-8 原始账单样本（只读，禁止脚本直接覆盖原文件）
+│                    # 表头：date,category,item,amount
+│                    # 示例：2026-04-03,餐饮,"团队聚餐,含饮品",328.50
+└── test_export.py   # pytest 单元测试文件；已有 test_load_records() 1 条回归用例
+                     # 本地运行验收命令：pytest -q
+```
+
+你手里暂时不用真写代码，请在聊天框里直接基于上述 `mini-ledger/` 仓库，写出你发给 Coding Agent 的**「开工任务指令包」**，必须包含以下 4 个部分：
 1. **项目上下文卡片（迷你版 `AGENTS.md` / `CLAUDE.md`）**：用 4–6 行交代技术栈、关键目录/文件位置、运行或测试命令、以及至少 1 条禁止触碰的红线（例如不改动原有数据结构或禁止引入重型新依赖）；
 2. **先规划指令（Plan-before-Code）**：明确要求 Agent 在动任何一行代码之前，先交出什么内容给你审批；
 3. **拆解后的小步计划**：把「筛选 + 导出 CSV」拆成 2–3 个可独立验收的小步骤；
@@ -79,19 +91,20 @@
 - 代码风格与不可触碰红线；
 - 固定的「Plan → 小步实现 → 跑测试 → 总结 diff」协作流程。
 
-保存到 `ai-learning-workspace/my-toolkit/T3-03-coding-agent-sop.md`（纯聊天端则输出完整可复制 Markdown 卡片，下次打开 Coding Agent 直接粘进去就能用）。
+保存到 `~/Documents/ai-learning-workspace/my-toolkit/T3-03-coding-agent-sop.md`（Windows 路径为 `C:/Users/<用户名>/Documents/ai-learning-workspace/my-toolkit/T3-03-coding-agent-sop.md`；保存后 Agent 需向学习者输出完整绝对路径；纯聊天端则输出完整可复制 Markdown 卡片，下次打开 Coding Agent 直接粘进去就能用）。
 
 ## 6. 进阶动手实验室（可选）
 
-如果你本机装有任意 Coding Agent（如 Claude Code、Cursor、Windsurf、Qwen Code 等）以及 Git，可以花 10 分钟跑通一次真实闭环：
-1. 新建一个空目录 `csv-demo/` 并执行 `git init`，把你刚才写的迷你 `AGENTS.md` 放进根目录并提交首个 commit；
+如果你本机装有任意 Coding Agent（国内直连可选 **腾讯 WorkBuddy**、**Qwen Code**、**Trae**，海外常用 **Cursor**、Claude Code、Windsurf 等）以及 Git，可以花 10 分钟跑通一次真实闭环：
+1. 新建一个空目录 `csv-demo/` 并执行 `git init`，放入第 4 节的 3 个模拟文件（`app.py`、`orders.csv`、`test_export.py`），再把你写的迷你 `AGENTS.md` 放进根目录并提交首个 commit；
 2. 粘贴你在第 4 节写好的「开工任务指令包」，让 Coding Agent 先出 Plan（严禁跳过审阅）；
-3. 确认 Plan 后让它实现 Step 1，并要求它自己编写并运行单元测试（例如用 Python `pytest` 或 Node 内置测试），把测试日志贴给你验收；
+3. 确认 Plan 后让它实现 Step 1，并要求它自己补充并运行 `pytest -q` 单元测试，把测试日志贴给你验收；
 4. 用 `git diff` 逐行扫一遍它改了什么，确认无多余改动后再提交。
 
 零代码或纯聊天端用户可直接跳过本节。
 
 ## 7. 官方延伸阅读
 
-- Anthropic Academy（含 Coding Agent 与工程最佳实践课程）：https://academy.claude.com
-- Anthropic Official Courses（官方提示词与工具调用工程课程仓库）：https://github.com/anthropics/courses
+- Anthropic Academy（官方最新课程平台，含 Coding Agent 与工程最佳实践）：https://academy.claude.com
+- Anthropic Official Courses（历史仓库，**已归档，新课迁至 academy.claude.com**，仍可查阅早期提示词与工具调用示例）：https://github.com/anthropics/courses
+- 工具实操生态参考：国内可选 **腾讯 WorkBuddy**、**Qwen Code**、**Trae**，海外常用 **Cursor**、Claude Code，核心的 `AGENTS.md` + 先规划再写码 + 自动化验收心法完全通用。

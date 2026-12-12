@@ -43,7 +43,7 @@ GPT 为什么能读懂长文章里的指代、语气和潜台词？秘密就在 
 请你站在词元 **「她」** 的视角，回答：
 1. 「她」此刻发出的 **Query（我在找什么）** 是什么？
 2. 在前面的词中，哪 1–2 个词的 **Key** 最匹配，应该分走最高的注意力权重？
-3. 为什么在 GPT 的 **因果掩码（Causal Mask）** 规则下，「她」此刻**绝对看不到**后面的「明天」「违约条款」？
+3. 为什么 GPT 读到「她」这个词时，**绝对不能偷看**后面还没出现的「明天」「违约条款」？它内部靠什么机制把后面的词挡住的？
 
 **挑战 B（长上下文翻车急诊）**：
 同事把一份 3 万字的杂乱会议记录全文贴进聊天框，只在第 1.5 万字的正中间夹了一句「注意：摘要里绝对不要出现内部底价」。结果模型不仅慢得要命、Token 账单暴涨，最后还是把内部底价写进了摘要。请你结合本关原理，指出 **2 个底层原因**，并给出 **2 条立刻见效的改造方案**。
@@ -70,13 +70,13 @@ GPT 为什么能读懂长文章里的指代、语气和潜台词？秘密就在 
 2. **改造后的注意力友好版结构**：把核心约束放到首尾高注意力区、用清晰的标签（强 Key）区分角色/资料/红线、对超长输入设计「先筛选后汇总」的分步流程；
 3. **能力边界判断**：注明哪些需求可以靠好 Prompt（引导注意力）解决，哪些必须靠外部检索/工具（补足预训练没有的新数据）解决。
 
-将成果保存到 `ai-learning-workspace/my-toolkit/T4-03-attention-context-checklist.md`（纯聊天端则输出完整可复制卡片）。
+将成果保存到 `~/Documents/ai-learning-workspace/my-toolkit/T4-03-attention-context-checklist.md`（Windows 为 `C:/Users/<用户名>/Documents/ai-learning-workspace/my-toolkit/T4-03-attention-context-checklist.md`；保存后请 Agent 输出完整绝对路径；纯聊天端则输出完整可复制卡片）。
 
 ## 6. 进阶动手实验室（可选）
 
-面向有 Python / PyTorch 环境的学习者：复现 Karpathy `Let's build GPT` 中最核心的 25 行灵魂代码——**带因果掩码的缩放点积自注意力（Causal Self-Attention）**，亲眼看到下三角注意力权重矩阵（每行之和严格等于 1，未来位置严格等于 0），并实测序列长度翻倍带来的平方级耗时增长。
+面向想动手运行代码的学习者：可在本地 Python（安装 `torch`）环境运行，或直接在国内零配置、预装 PyTorch 的 **魔搭社区 ModelScope 免费 Notebook** 中运行——复现 Karpathy `Let's build GPT` 中最核心的 25 行灵魂代码：**带因果掩码的缩放点积自注意力（Causal Self-Attention）**，亲眼看到下三角注意力权重矩阵（每行之和严格等于 1，未来位置严格等于 0），并实测序列长度翻倍带来的平方级耗时增长。
 
-保存为 `mini_attention.py` 并运行 `python mini_attention.py`（需安装 `torch`；若无 PyTorch，可先用 `pip install torch` 或在 Colab 中运行）：
+在本地保存为 `mini_attention.py` 并运行 `python mini_attention.py`（需先 `pip install torch`；若不想本地配置环境，可直接粘贴到魔搭社区 ModelScope 免费 Notebook 中运行）：
 
 ```python
 import time

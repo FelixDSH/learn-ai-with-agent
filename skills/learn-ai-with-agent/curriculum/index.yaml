@@ -1,4 +1,4 @@
-curriculum_version: "1.0.0"
+curriculum_version: "1.0.1"
 skill_name: "learn-ai-with-agent"
 default_language: "zh-CN"
 
@@ -50,7 +50,7 @@ levels:
     tier: 1
     title: "降幻觉、组合配方与搭建个人提示词库"
     file: "curriculum/tier1-prompt/T1-04-hallucination-recipes.md"
-    minutes: 20
+    minutes: 25
     code_level: "零代码"
     tracks: [track-a, track-b]
     prerequisites: [T1-03]
@@ -68,7 +68,7 @@ levels:
     tier: 2
     title: "看懂 AI 能力边界：Token、上下文与 RAG"
     file: "curriculum/tier2-foundations/T2-02-llm-boundaries-rag.md"
-    minutes: 20
+    minutes: 25
     code_level: "零代码"
     tracks: [track-a, track-b]
     prerequisites: [T1-04]
@@ -95,7 +95,7 @@ levels:
     tier: 3
     title: "智能体本质：感知—规划—工具调用—记忆循环"
     file: "curriculum/tier3-agents/T3-01-agent-loop-tools.md"
-    minutes: 20
+    minutes: 25
     code_level: "零代码（含可选代码）"
     tracks: [track-a, track-b, track-c]
     prerequisites: [T2-03]
@@ -131,10 +131,10 @@ levels:
     tier: 3
     title: "毕业实战：拆解并复刻一个真实 LLM 应用"
     file: "curriculum/tier3-agents/T3-05-capstone-llm-app.md"
-    minutes: 30
+    minutes: 35
     code_level: "可选零代码原型或代码"
     tracks: [track-b, track-c]
-    prerequisites: [T3-02, T3-04]
+    prerequisites: [T3-02, T3-03, T3-04]
 
   - id: T4-01
     tier: 4

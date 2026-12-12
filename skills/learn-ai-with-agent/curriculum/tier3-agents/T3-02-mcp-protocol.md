@@ -53,7 +53,7 @@
 - **第 1 次未过关**：只指出缺了哪一条标准（例如「把直接发送邮件设成了自动放行，风险太高」或「Resources 和 Tools 分反了」），并给一句方向提示；
 - **第 2 次未过关**：给出挖空架构表让学习者补全：
   ```text
-  1. 架构：Host = [你用的 AI 应用]；Server 1 = ___；Server 2 = ___。
+  1. 架构：Host = [你用的 AI 应用]；Client = [___]；Server 1 = ___；Server 2 = ___。
   2. 原语分工：
      - Resources（只读资料）：___
      - Tools（执行动作）：只读类[___]；写入类[___]
@@ -70,15 +70,25 @@
 - 列出分别需要哪些只读 Resource 和动作 Tool；
 - 标出哪些目录/字段**绝对禁止暴露给 AI**（黑名单）。
 
-将这份蓝图保存为 `ai-learning-workspace/my-toolkit/T3-02-mcp-plan.md`（纯聊天端直接输出完整 Markdown 卡片复制留存）。
+将这份蓝图保存为 `~/Documents/ai-learning-workspace/my-toolkit/T3-02-mcp-plan.md`（Windows 路径为 `C:/Users/<用户名>/Documents/ai-learning-workspace/my-toolkit/T3-02-mcp-plan.md`；保存后 Agent 需向学习者输出完整绝对路径；纯聊天端直接输出完整 Markdown 卡片复制留存）。
 
 ## 6. 进阶动手实验室（可选）
 
-如果你电脑上装有支持 MCP 的客户端（如 Claude Desktop、Cursor、Windsurf 或任意兼容 MCP 的 Coding Agent），可以花 10 分钟实操一次最小化只读接入：
+如果你电脑上装有支持 MCP 的客户端（海外如 **Claude Desktop**、**Cursor**、Windsurf，或国内直连免折腾的 **腾讯 WorkBuddy** 等兼容 MCP 的桌面端/Coding Agent），可以花 10 分钟实操一次最小化只读接入与越界拦截测试：
 1. 在桌面新建一个专门用于测试的空文件夹 `mcp-sandbox/`，往里放 2 份不含敏感信息的练习文本（绝对不要直接挂整个 `C:\` 或 `~` 主目录）；
-2. 在客户端的 MCP 配置文件（如 `mcp.json`）中配置官方 Filesystem MCP Server，把允许访问路径严格限定为 `mcp-sandbox/`；
+2. 在客户端（如腾讯 WorkBuddy、Cursor 或 Claude Desktop）的 MCP 配置文件 `mcp.json` 中配置官方 Filesystem MCP Server，把允许访问路径严格限定为 `mcp-sandbox/`，示例如下：
+   ```json
+   {
+     "mcpServers": {
+       "sandbox-fs": {
+         "command": "npx",
+         "args": ["-y", "@modelcontextprotocol/server-filesystem", "/你的绝对路径/mcp-sandbox"]
+       }
+     }
+   }
+   ```
 3. 重启或刷新客户端，在对话框里让 AI「列出 `mcp-sandbox` 里的文件并总结要点」，观察客户端界面弹出的工具调用名称、传参和返回结果；
-4. 刻意让 AI 去读 `mcp-sandbox` 外面某个路径的文件，亲眼验证权限边界拦截是否生效。
+4. 刻意让 AI 去读 `mcp-sandbox` 外面某个路径的文件，亲眼验证最小权限边界拦截是否生效。
 
 零代码用户可直接跳过本节。
 

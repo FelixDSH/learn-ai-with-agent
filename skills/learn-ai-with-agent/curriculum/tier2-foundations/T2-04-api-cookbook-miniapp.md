@@ -10,7 +10,7 @@
 | 预计耗时 | 25 分钟 |
 | 代码门槛 | 低代码（可聊天模拟） |
 | 前置关卡 | `T2-02` |
-| 对应官方源 | Anthropic Academy、Anthropic Courses、Claude Cookbooks、OpenAI Cookbook、Google Cloud Generative AI |
+| 对应官方源 | Anthropic Academy、Anthropic Courses（已归档，新课迁至 academy.claude.com）、Claude Cookbooks、OpenAI Cookbook、Google Cloud Generative AI |
 
 ## 2. 本关目标
 
@@ -28,6 +28,8 @@
 - **`temperature`**：创意旋钮（提取分类设 `0–0.2` 稳如磐石，写文案设高些）；
 - **`max_tokens`**：单次吐字上限（防止废话拉长账单）；
 - **`JSON mode`**：把菜装进标准分格餐盒，程序可直接导入表格，不用人肉抠字。
+
+> **国内平替说明**：这 6 个参数是行业通用标准，不限于海外模型——国内主流的 OpenAI 兼容接口都能照套使用，例如 **DeepSeek 开放平台（`deepseek-flash`）**、**阿里云百炼通义千问**、**字节火山方舟豆包**，或者零成本跑在自己电脑上的 **本机免费 Ollama**，只换接口地址与 `model` 名字就能直接跑。
 
 **普通人常见写法 vs 指挥官做法**：
 
@@ -59,13 +61,13 @@
 
 请在聊天框里完成两件事（不需要真实 API Key）：
 1. **改造配方**：说明你要修改上面哪些参数、改成什么值（或直接贴改好的 JSON 配方）；
-2. **给 Coding Agent 下单**：写一段 3–5 句话的改造需求说明，告诉它输入什么、输出什么，并附带至少 1 条安全/防烧钱要求。
+2. **给 Coding Agent 下单**：写一段 3–5 句话的改造需求说明，告诉它输入什么、输出什么，并同时明确**密钥环境变量安全保管**与**小样本试跑防烧钱**两项要求。
 
 ### 通关标准
 1. **核心指令与温度改对**：把 `system` 改成客服投诉分类角色与判断规则，并将 `temperature` 下调至严谨区间（如 `0`–`0.3`）；
-2. **结构化与控成本到位**：明确要求开启 `JSON mode` / 固定输出 `情绪等级`、`问题类型`、`建议回复` 三个 JSON 字段，并合理调低 `max_tokens`（如 `200–500`）或换成轻量性价比模型；
+2. **结构化 JSON 字段与控成本均到位**：明确要求开启 `JSON mode` 且固定输出 `情绪等级`、`问题类型`、`建议回复` 三个结构化 JSON 字段，同时把 `max_tokens` 合理调低（如 `200–500`）并优先改用轻量性价比模型控制成本；
 3. **给 Agent 的下单清晰**：明确写出了输入来源（如 CSV/Excel/多条文本）与最终输出形式（如保存为 CSV/JSON 文件）；
-4. **守住安全与防烧钱底线**：提到 `API Key` 必须用环境变量保管不能写死，或要求先用 3–5 条样本试跑/加错误重试上限。
+4. **安全与防烧钱双底线同时满足**：既明确要求 `API Key` 必须通过环境变量读取、严禁写死在代码里，**同时**也明确要求先用 3–5 条小样本试跑验证格式与开销（可附加错误重试上限），严禁未经试跑直接全量执行。
 
 ### 卡壳提示梯子
 - **第 1 次未过关**：只指出哪个旋钮没调或漏了安全要求，并用一句大白话提示（如：「分类工单如果温度还留 0.9，同一条投诉跑两次结果可能会不一样哦」）。
@@ -82,7 +84,7 @@
 2. 完整 6 参数 API 配方草图（标明字段名）；
 3. 贴给 Coding Agent 就能直接开工的 5 行下单指令（含环境变量与小样本试跑要求）。
 
-保存到 `ai-learning-workspace/my-toolkit/T2-04-miniapp-spec.md`（纯聊天端则输出完整可复制规格书）。
+保存到全局路径 `~/Documents/ai-learning-workspace/my-toolkit/T2-04-miniapp-spec.md`（Windows 对应 `C:/Users/<用户名>/Documents/ai-learning-workspace/my-toolkit/T2-04-miniapp-spec.md`，保存完成后请 Agent 输出完整绝对路径；纯聊天端则输出完整可复制规格书）。
 
 ## 6. 进阶动手实验室（可选）
 
@@ -90,14 +92,15 @@
 
 1. 打开官方 `claude-cookbooks` 或 `openai-cookbook`，挑一个最简文本分类或结构化提取示例；
 2. 把你刚写的 `T2-04-miniapp-spec.md` 交给 Coding Agent，让它基于官方示例改造，并加上 `--mock` 本地模拟参数（无 Key 也能先测通读写和 JSON 解析）；
-3. 准备 3 条测试数据先跑通 `--mock` 模式；如果手头有真实 API Key，通过环境变量（如 `ANTHROPIC_API_KEY` 或 `OPENAI_API_KEY`）注入后跑通这 3 条数据，检查导出的表格字段是否完全对齐。
+3. 准备 3 条测试数据先跑通 `--mock` 模式；如果手头有真实 API Key，通过环境变量（如 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`，或国内 OpenAI 兼容接口的 `DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY`、`ARK_API_KEY`）注入后跑通这 3 条数据，检查导出的表格字段是否完全对齐。
+   - **国内免海外卡平替推荐**：直接接入 **DeepSeek 开放平台（`deepseek-flash`）**、**阿里云百炼通义千问**、**字节火山方舟豆包**，或在本地免费运行 **本机免费 Ollama**（零 Key、零费用），只需让 Coding Agent 按 OpenAI 兼容格式替换 `base_url` 和 `model` 即可。
 
 *零代码用户可直接跳过本节，留好规格书，等日后打开任意 Coding Agent 时一键交给它实现即可。*
 
 ## 7. 官方延伸阅读
 
 - Anthropic Academy（API 基础与实战课程）：https://academy.claude.com
-- Anthropic 官方交互式课程仓库（含 Prompt 与 API 练习）：https://github.com/anthropics/courses
+- Anthropic 官方交互式课程仓库（已归档，新课迁至 academy.claude.com，仍可参考其中的 Prompt 与 API 练习）：https://github.com/anthropics/courses
 - Anthropic Claude Cookbooks（即拿即用的官方配方库）：https://github.com/anthropics/claude-cookbooks
 - OpenAI Cookbook（丰富 API 与结构化输出示例）：https://github.com/openai/openai-cookbook
 - Google Cloud Generative AI（Gemini API 与应用开发官方示例库）：https://github.com/GoogleCloudPlatform/generative-ai

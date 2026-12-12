@@ -48,7 +48,29 @@ REQUIRED_SUPPORT_FILES = (
     "templates/level-template.md",
     "templates/chat-quick-start.md",
 )
+REQUIRED_SKILL_MARKERS = (
+    ("~/Documents/ai-learning-workspace/", "global progress workspace path"),
+    ("安装目录", "base-dir relative path clarification"),
+    ("conversation_search", "ban on blind conversation_search"),
+    ("新开空白对话", "new-chat anti-degradation reminder"),
+    ("成品", "ban on submitting finished output copy as a prompt"),
+)
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+BARE_RELATIVE_WORKSPACE_RE = re.compile(r"(?<![/\\~])ai-learning-workspace/my-toolkit/")
+
+
+def _strip_inline_comment(raw: str) -> str:
+    """Strip unquoted inline # comments safely."""
+    in_quote: str | None = None
+    for idx, ch in enumerate(raw):
+        if ch in ("'", '"'):
+            if in_quote is None:
+                in_quote = ch
+            elif in_quote == ch:
+                in_quote = None
+        elif ch == "#" and in_quote is None and (idx == 0 or raw[idx - 1].isspace()):
+            return raw[:idx].rstrip()
+    return raw.rstrip()
 
 
 def _strip_quotes(raw: str) -> str:
@@ -59,7 +81,7 @@ def _strip_quotes(raw: str) -> str:
 
 
 def _parse_scalar_or_inline_list(raw: str) -> Any:
-    val = raw.strip()
+    val = _strip_inline_comment(raw).strip()
     if val.startswith("[") and val.endswith("]"):
         inner = val[1:-1].strip()
         if not inner:
@@ -77,9 +99,9 @@ def parse_index_yaml(text: str) -> dict[str, Any]:
     current_item: dict[str, Any] | None = None
 
     for raw_line in text.splitlines():
-        line = raw_line.rstrip()
+        line = _strip_inline_comment(raw_line)
         stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
+        if not stripped:
             continue
 
         indent = len(line) - len(line.lstrip(" "))
@@ -147,7 +169,12 @@ def _parse_frontmatter(text: str) -> tuple[dict[str, str] | None, str]:
     return fm, body
 
 
-def _check_relative_links(md_path: Path, repo_root: Path, errors: list[str]) -> None:
+def _check_relative_links(
+    md_path: Path,
+    repo_root: Path,
+    errors: list[str],
+    must_stay_within: Path | None = None,
+) -> None:
     text = md_path.read_text(encoding="utf-8")
     for match in MARKDOWN_LINK_RE.finditer(text):
         target = match.group(1).strip()
@@ -163,9 +190,14 @@ def _check_relative_links(md_path: Path, repo_root: Path, errors: list[str]) -> 
         if not clean_target:
             continue
         resolved = (md_path.parent / clean_target).resolve()
+        rel = md_path.relative_to(repo_root)
         if not resolved.exists():
-            rel = md_path.relative_to(repo_root)
             errors.append(f"{rel}: broken relative link -> {target}")
+        elif must_stay_within is not None:
+            try:
+                resolved.relative_to(must_stay_within.resolve())
+            except ValueError:
+                errors.append(f"{rel}: skill-internal link escapes skill directory -> {target}")
 
 
 def validate_repo(repo_root: Path) -> list[str]:
@@ -181,7 +213,7 @@ def validate_repo(repo_root: Path) -> list[str]:
             rel = path.relative_to(repo_root)
             errors.append(f"Executable script not allowed inside skill directory: {rel}")
 
-    # 2. Validate SKILL.md frontmatter and line budget
+    # 2. Validate SKILL.md frontmatter, line budget, and v1.0.1 runtime invariants
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
         errors.append("Missing skills/learn-ai-with-agent/SKILL.md")
@@ -205,6 +237,9 @@ def validate_repo(repo_root: Path) -> list[str]:
                 errors.append(
                     f"SKILL.md frontmatter description exceeds 1024 chars ({len(desc)} chars)"
                 )
+        for marker, label in REQUIRED_SKILL_MARKERS:
+            if marker not in skill_text:
+                errors.append(f"SKILL.md missing required v1.0.1 invariant ({label}): '{marker}'")
 
     # 3. Validate required support files exist and are non-empty
     for rel_support in REQUIRED_SUPPORT_FILES:
@@ -226,8 +261,7 @@ def validate_repo(repo_root: Path) -> list[str]:
         if not levels:
             errors.append("curriculum/index.yaml defines no levels")
 
-        track_ids = {t.get("id") for t in tracks if t.get("id")}
-        level_ids: list[str] = []
+        track_levels_map: dict[str, set[str]] = {}
         seen_ids: set[str] = set()
 
         for lvl in levels:
@@ -238,11 +272,12 @@ def validate_repo(repo_root: Path) -> list[str]:
             if lid in seen_ids:
                 errors.append(f"Duplicate level id in index.yaml: {lid}")
             seen_ids.add(lid)
-            level_ids.append(lid)
 
         for track in tracks:
             tid = track.get("id", "<unknown>")
-            for ref_lid in track.get("levels", []):
+            ref_list = track.get("levels", [])
+            track_levels_map[tid] = set(ref_list)
+            for ref_lid in ref_list:
                 if ref_lid not in seen_ids:
                     errors.append(f"Track '{tid}' references unknown level '{ref_lid}'")
 
@@ -251,9 +286,21 @@ def validate_repo(repo_root: Path) -> list[str]:
             for prereq in lvl.get("prerequisites", []):
                 if prereq not in seen_ids:
                     errors.append(f"Level '{lid}' has unknown prerequisite '{prereq}'")
-            for tid in lvl.get("tracks", []):
-                if tid not in track_ids:
+            lvl_tracks = set(lvl.get("tracks", []))
+            for tid in lvl_tracks:
+                if tid not in track_levels_map:
                     errors.append(f"Level '{lid}' references unknown track '{tid}'")
+                elif lid not in track_levels_map[tid]:
+                    errors.append(
+                        f"Bidirectional mismatch: level '{lid}' lists track '{tid}', "
+                        f"but track '{tid}' omits '{lid}'"
+                    )
+            for tid, t_levels in track_levels_map.items():
+                if lid in t_levels and tid not in lvl_tracks:
+                    errors.append(
+                        f"Bidirectional mismatch: track '{tid}' lists level '{lid}', "
+                        f"but level '{lid}' omits track '{tid}'"
+                    )
 
             rel_file = lvl.get("file")
             if not rel_file:
@@ -270,8 +317,13 @@ def validate_repo(repo_root: Path) -> list[str]:
                     errors.append(f"Level '{lid}' ({rel_file}) missing required section: {heading}")
             if "通关标准" not in lvl_text:
                 errors.append(f"Level '{lid}' ({rel_file}) missing grading rubric marker: 通关标准")
+            if BARE_RELATIVE_WORKSPACE_RE.search(lvl_text):
+                errors.append(
+                    f"Level '{lid}' ({rel_file}) uses bare relative 'ai-learning-workspace/my-toolkit/' "
+                    f"instead of global '~/Documents/ai-learning-workspace/my-toolkit/'"
+                )
 
-    # 5. Forbidden affiliate/shortener URL scan across skill dir and README.md
+    # 5. Forbidden affiliate/shortener URL scan + relative link checks
     scan_paths: list[Path] = [p for p in skill_dir.rglob("*") if p.is_file()]
     readme = repo_root / "README.md"
     if readme.is_file():
@@ -289,7 +341,7 @@ def validate_repo(repo_root: Path) -> list[str]:
                 rel = path.relative_to(repo_root)
                 errors.append(f"Forbidden URL '{bad_url}' found in {rel}")
         if path.suffix.lower() == ".md" and path != readme:
-            _check_relative_links(path, repo_root, errors)
+            _check_relative_links(path, repo_root, errors, must_stay_within=skill_dir)
 
     return errors
 
