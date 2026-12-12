@@ -1,17 +1,17 @@
-curriculum_version: "1.0.3"
+curriculum_version: "1.1.0"
 skill_name: "learn-ai-with-agent"
 default_language: "zh-CN"
 
 tracks:
   - id: track-a
     name: "零代码职场指挥官"
-    audience: "零编程基础、希望立刻用 AI 提升日常办公/写作/调研/营销效率的普通人"
-    levels: [T1-01, T1-02, T1-03, T1-04, T2-01, T2-02, T2-03, T3-01]
+    audience: "零编程基础、希望立刻用 AI 提升日常办公/写作/调研/营销效率，并把高频 SOP 封装为个人 Skill 的普通人"
+    levels: [T1-01, T1-02, T1-03, T1-04, T2-01, T2-02, T2-03, T2-05, T3-01]
 
   - id: track-b
     name: "AI 工作流与 Agent 搭建者"
-    audience: "产品/运营/效率玩家/准开发者，想搭建可复用工作流、接 MCP 和指挥 Agent"
-    levels: [T1-01, T1-02, T1-03, T1-04, T2-02, T2-03, T2-04, T3-01, T3-02, T3-03, T3-04, T3-05]
+    audience: "产品/运营/效率玩家/准开发者，想搭建可复用工作流、封装个人 Skill、接 MCP 和指挥 Agent"
+    levels: [T1-01, T1-02, T1-03, T1-04, T2-02, T2-03, T2-04, T2-05, T3-01, T3-02, T3-03, T3-04, T3-05]
 
   - id: track-c
     name: "全栈工程与底层进阶"
@@ -91,6 +91,15 @@ levels:
     tracks: [track-b, track-c]
     prerequisites: [T2-02]
 
+  - id: T2-05
+    tier: 2
+    title: "把高频 SOP 封装成你的第一个个人 Skill"
+    file: "curriculum/tier2-foundations/T2-05-personal-skill.md"
+    minutes: 25
+    code_level: "零代码"
+    tracks: [track-a, track-b]
+    prerequisites: [T2-03]
+
   - id: T3-01
     tier: 3
     title: "智能体本质：感知—规划—工具调用—记忆循环"
@@ -162,3 +171,29 @@ levels:
     code_level: "直觉零代码 + 可选 Python"
     tracks: [track-c]
     prerequisites: [T4-02]
+
+scenarios:
+  - id: office-general
+    name: "职场通用与行政协同"
+    keywords: [行政, 助理, 职场, 文员, HR, 项目协调, 综合办公]
+    file: "scenarios/office-general.md"
+
+  - id: content-media
+    name: "自媒体与内容创作"
+    keywords: [自媒体, 新媒体, 短视频, 公众号, 小红书, 文案, 编辑, 博主]
+    file: "scenarios/content-media.md"
+
+  - id: ecommerce-ops
+    name: "电商与门店运营"
+    keywords: [电商, 淘宝, 抖音电商, 门店, 零售, 运营, 选品, 活动]
+    file: "scenarios/ecommerce-ops.md"
+
+  - id: sales-service
+    name: "销售、客服与私域增长"
+    keywords: [销售, 客服, 售后, 商务, 顾问, 私域, 客户成功]
+    file: "scenarios/sales-service.md"
+
+  - id: learning-knowledge
+    name: "教育培训与知识管理"
+    keywords: [老师, 教研, 培训, 讲师, 学生, 考研, 科研, 读书]
+    file: "scenarios/learning-knowledge.md"

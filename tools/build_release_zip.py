@@ -17,7 +17,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from tools.validate_curriculum import FORBIDDEN_SCRIPT_EXTS, SKILL_NAME, parse_index_yaml, validate_repo
+from tools.validate_curriculum import FORBIDDEN_SKILL_EXTS, SKILL_NAME, parse_index_yaml, validate_repo
 
 
 def build_skill_zip(repo_root: Path, version: str | None = None) -> Path:
@@ -40,8 +40,8 @@ def build_skill_zip(repo_root: Path, version: str | None = None) -> Path:
                 continue
             if file_path.name == ".DS_Store" or "__pycache__" in file_path.parts:
                 continue
-            if file_path.suffix.lower() in FORBIDDEN_SCRIPT_EXTS:
-                raise RuntimeError(f"Refusing to package executable script: {file_path}")
+            if file_path.suffix.lower() in FORBIDDEN_SKILL_EXTS:
+                raise RuntimeError(f"Refusing to package forbidden file (script/HTML): {file_path}")
             arcname = f"{SKILL_NAME}/{file_path.relative_to(skill_dir).as_posix()}"
             zf.write(file_path, arcname)
 
@@ -51,9 +51,9 @@ def build_skill_zip(repo_root: Path, version: str | None = None) -> Path:
         expected_entry = f"{SKILL_NAME}/SKILL.md"
         if expected_entry not in names:
             raise RuntimeError(f"ZIP verification failed: missing {expected_entry}")
-        bad = [n for n in names if Path(n).suffix.lower() in FORBIDDEN_SCRIPT_EXTS]
+        bad = [n for n in names if Path(n).suffix.lower() in FORBIDDEN_SKILL_EXTS]
         if bad:
-            raise RuntimeError(f"ZIP verification failed: found scripts {bad}")
+            raise RuntimeError(f"ZIP verification failed: found forbidden script/HTML files {bad}")
 
     return zip_path
 
@@ -63,7 +63,7 @@ def main() -> int:
     version = sys.argv[1] if len(sys.argv) > 1 else None
     zip_path = build_skill_zip(repo_root, version)
     with zipfile.ZipFile(zip_path, "r") as zf:
-        print(f"PACKAGED OK: {zip_path} ({len(zf.namelist())} files, 0 scripts)")
+        print(f"PACKAGED OK: {zip_path} ({len(zf.namelist())} files, 0 scripts, 0 html)")
     return 0
 
 

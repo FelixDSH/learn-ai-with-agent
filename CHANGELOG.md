@@ -3,6 +3,18 @@
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)。
 所有关卡均使用稳定 ID（如 `T1-01`、`T3-02`），版本升级不会破坏学习者已有的本地进度或存档卡。
 
+## [1.1.0] - 2026-12-13
+
+### Added (零代码个人 Skill 封装 + 行业场景包 + 双层图形化讲解)
+- **新增零代码造物关 `T2-05` 与填空脚手架**：新增 `curriculum/tier2-foundations/T2-05-personal-skill.md`（Track A 第 8 关 / Track B 梯队 2 收官关）与 `templates/personal-skill-starter.md`，带零代码用户把高频 SOP 封装成可自测、可落盘 `~/Documents/ai-learning-workspace/my-skills/<skill-slug>/SKILL.md` 并 3 步打包装回 WorkBuddy 的个人 Skill；`curriculum/sources.md` 同步登记 `https://agentskills.io` 与 `https://skillhub.cn/tutorials`。
+- **新增 5 个按需行业场景包（`scenarios/`）**：上线 `office-general`、`content-media`、`ecommerce-ops`、`sales-service`、`learning-knowledge`，按 3 问画像在 `index.yaml` 注册匹配并严守「单次至多加载 1 份」铁律；第 2 拍支持按「评分槽位映射」替换沙盒场景并完整保留主关卡审计严格度。
+- **上线「方案 B 双层自适应图形化讲解」**：为 `T1-01..04`、`T2-01..05`、`T3-01..02` 共 11 篇核心关卡讲义内嵌窄幅 ASCII/Mermaid 结构图；新增 `templates/visual-card-spec.md`，在 7 个旗舰高抽象关（`T1-01, T1-02, T2-02, T2-05, T3-01, T3-02, T4-03`）支持按需生成 0 外网依赖的单文件离线 HTML 交互图解卡（写全局 `visuals/`，严禁污染安装目录与代码仓库；纯聊天端自动按需降级，且第 1 拍响应生图后严禁跳过第 2 拍评分）。
+
+### Improved & Compatibility
+- **核心控制与外围文档全量对齐 17 关**：`SKILL.md`（严格 `<= 220` 行）、`curriculum/index.yaml`、`curriculum/placement-test.md`、`templates/progress-template.md`、`templates/chat-quick-start.md`、`README.md` 同步升级至 `1.1.0`（Track A 9 关、Track B 13 关、Track C 9 关）。
+- **100% 向后兼容 `v1.0.x` 旧档**：保留原有 16 关 ID 与 `T3-01` 前置（`[T2-03]`）；无 `场景包` 字段的旧存档默认记 `custom` 无阻断续学，已到 `T3-01+` 者按原进度续学并仅提示可随时发「跳到 T2-05」补学。
+- **校验与打包安全升级**：`tools/validate_curriculum.py` 与 `tools/build_release_zip.py` 拦截 `.html`/`.htm` 入包、强化 `~/Documents/ai-learning-workspace/` 路径双正则与 `./ai-learning-workspace/` 防护，并校验 `scenarios/`、新模板与 11 关内嵌图解。
+
 ## [1.0.3] - 2026-12-13
 
 ### Added (SkillHub 官方商店上架规范适配)

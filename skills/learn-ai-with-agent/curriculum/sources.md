@@ -1,8 +1,8 @@
-# 官方学习资源清洗总表（24 项源清单 → 16 关映射 + 归档提醒 + 国内平替）
+# 官方学习资源清洗总表（24 项源清单 + Skill 开放标准 → 17 关映射 + 归档提醒 + 国内平替）
 
-本课程体系灵感来源于 `@AYi_AInotes` 整理的 4 梯队 24 项免费 AI 学习清单。为方便普通人无障碍学习，我们对全部 24 项做了四件事：
+本课程体系灵感来源于 `@AYi_AInotes` 整理的 4 梯队 24 项免费 AI 学习清单，并结合 `v1.1.0` 新增的个人 Skill 封装关（`T2-05`）增补 Agent Skills 开放标准与 SkillHub 官方教程源。为方便普通人无障碍学习，我们对全部资源做了四件事：
 
-1. **去重合并**：将重复讲授基础 Prompt 或基础概念的资源融合进 16 个循序渐进的中文闯关微课；
+1. **去重合并**：将重复讲授基础 Prompt 或基础概念的资源融合进 17 个循序渐进的中文闯关微课；
 2. **剔除推广短链**：原清单第 15–24 项包含第三方联盟追踪短链，本表已全部替换为 **Anthropic 官方免费学院（[Claude Academy](https://academy.claude.com)）** 直链并附各门课的准确检索关键词（另附 [Anthropic on Coursera](https://www.coursera.org/partners/anthropic) 官方合作主页供查阅）；
 3. **标明已归档旧仓与官方继任源**：原清单中 `microsoft/autogen`（已于 2026-11-12 归档，继任架构为 `microsoft/agent-framework`）与 `anthropics/courses`（已于 2026-08-28 归档，新课已迁至 `academy.claude.com`）已显式注明；
 4. **坚持原创与合规**：所有关卡正文均为原创中文提炼与沙盒实操题，不搬运受版权保护的视频字幕或全文。
@@ -35,6 +35,15 @@
 | 22 | Anthropic：面向营销的 Claude AI | https://academy.claude.com （站内搜索：`Claude 101` / Marketing Fluency） | 活跃免费 | `T2-03` |
 | 23 | Anthropic：从零开始学 Claude（Claude 101） | https://academy.claude.com （站内搜索：`Claude 101`） | 活跃免费 | `T2-01` |
 | 24 | Anthropic：Claude Code 软件工程实战 | https://academy.claude.com （站内搜索：`Claude Code in Action`） | 活跃免费 | `T3-03` |
+
+---
+
+## `T2-05` 个人 Skill 封装补充官方源（v1.1.0 新增）
+
+| 补充编号 | 官方源名称 | 清洗后官方直链 | 维护状态 | 映射关卡 |
+|---:|---|---|---|---|
+| S1 | Agent Skills 开放标准官网 | https://agentskills.io | 活跃标准 | `T2-05` |
+| S2 | 腾讯 SkillHub 官方教程页 | https://skillhub.cn/tutorials | 活跃中文 | `T2-05` |
 
 ---
 

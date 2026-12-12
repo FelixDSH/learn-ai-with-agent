@@ -26,6 +26,9 @@ FORBIDDEN_SCRIPT_EXTS = {
     ".ts",
     ".exe",
 }
+FORBIDDEN_WEB_EXTS = {".html", ".htm"}
+FORBIDDEN_SKILL_EXTS = FORBIDDEN_SCRIPT_EXTS | FORBIDDEN_WEB_EXTS
+ALLOWED_SKILL_EXTS = {".md", ".yaml", ".yml"}
 FORBIDDEN_URL_SUBSTRINGS = (
     "imp.i384100.net",
     "https://t.co/",
@@ -47,6 +50,8 @@ REQUIRED_SUPPORT_FILES = (
     "templates/progress-template.md",
     "templates/level-template.md",
     "templates/chat-quick-start.md",
+    "templates/personal-skill-starter.md",
+    "templates/visual-card-spec.md",
 )
 REQUIRED_SKILL_MARKERS = (
     ("~/Documents/ai-learning-workspace/", "global progress workspace path"),
@@ -55,8 +60,43 @@ REQUIRED_SKILL_MARKERS = (
     ("新开空白对话", "new-chat anti-degradation reminder"),
     ("成品", "ban on submitting finished output copy as a prompt"),
 )
+REQUIRED_V11_SKILL_MARKERS = (
+    ("scenarios/", "on-demand scenario packs"),
+    ("visual-card-spec.md", "on-demand visual card spec"),
+    ("my-skills/", "personal skills output directory"),
+    ("visuals/", "interactive visual cards output directory"),
+)
+REQUIRED_SCENARIO_SECTIONS = (
+    "适用画像",
+    "讲义替换类比库",
+    "高频关卡沙盒替换题",
+    "个人 Skill 灵感",
+)
+CORE_DIAGRAM_LEVELS = (
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T3-01",
+    "T3-02",
+)
+FLAGSHIP_VISUAL_LEVELS = (
+    "T1-01",
+    "T1-02",
+    "T2-02",
+    "T2-05",
+    "T3-01",
+    "T3-02",
+    "T4-03",
+)
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
-BARE_RELATIVE_WORKSPACE_RE = re.compile(r"(?<![/\\~])ai-learning-workspace/my-toolkit/")
+BARE_RELATIVE_WORKSPACE_RE = re.compile(r"(?<![/\\~])ai-learning-workspace/")
+DOT_RELATIVE_WORKSPACE_RE = re.compile(r"\./ai-learning-workspace/")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 
@@ -96,7 +136,7 @@ def _parse_scalar_or_inline_list(raw: str) -> Any:
 
 def parse_index_yaml(text: str) -> dict[str, Any]:
     """Minimal deterministic parser for curriculum/index.yaml (stdlib-only)."""
-    data: dict[str, Any] = {"tracks": [], "levels": []}
+    data: dict[str, Any] = {"tracks": [], "levels": [], "scenarios": []}
     current_section: str | None = None
     current_item: dict[str, Any] | None = None
 
@@ -122,7 +162,7 @@ def parse_index_yaml(text: str) -> dict[str, Any]:
                 current_section = key
             continue
 
-        if current_section in ("tracks", "levels"):
+        if current_section in ("tracks", "levels", "scenarios"):
             if stripped.startswith("- "):
                 current_item = {}
                 data[current_section].append(current_item)
@@ -202,6 +242,88 @@ def _check_relative_links(
                 errors.append(f"{rel}: skill-internal link escapes skill directory -> {target}")
 
 
+def _validate_core_lecture_diagram(text: str) -> str | None:
+    """Ensure '## 3. 3 分钟核心讲义' contains at least one non-empty fenced diagram."""
+    in_section_3 = False
+    found_section_3 = False
+    in_fence = False
+    fence_len = 0
+    current_block_lines: list[str] = []
+    has_nonempty_fenced_block = False
+
+    for line in text.splitlines():
+        stripped = line.strip()
+
+        if not in_section_3:
+            if not in_fence and re.match(r"^\s{0,3}##\s*3\.", line):
+                in_section_3 = True
+                found_section_3 = True
+                continue
+            if not in_fence:
+                m = re.match(r"^(`{3,})", stripped)
+                if m:
+                    in_fence = True
+                    fence_len = len(m.group(1))
+            else:
+                if stripped.startswith("`" * fence_len) and stripped.strip("`").strip() == "":
+                    in_fence = False
+                    fence_len = 0
+            continue
+
+        if not in_fence and re.match(r"^\s{0,3}##\s*4\.", line):
+            break
+
+        if not in_fence:
+            m = re.match(r"^(`{3,})", stripped)
+            if m:
+                in_fence = True
+                fence_len = len(m.group(1))
+                current_block_lines = []
+        else:
+            if stripped.startswith("`" * fence_len) and stripped.strip("`").strip() == "":
+                if any(block_line.strip() for block_line in current_block_lines):
+                    has_nonempty_fenced_block = True
+                in_fence = False
+                fence_len = 0
+                current_block_lines = []
+            else:
+                current_block_lines.append(line)
+
+    if not found_section_3:
+        return "missing '## 3. 3 分钟核心讲义' section"
+    if in_fence:
+        return "has unclosed fenced code block (```) in '## 3. 3 分钟核心讲义'"
+    if not has_nonempty_fenced_block:
+        return "must include a non-empty fenced code block diagram (```...```) in '## 3. 3 分钟核心讲义'"
+    return None
+
+
+def _check_workspace_paths(
+    path: Path,
+    content: str,
+    skill_dir: Path,
+    repo_root: Path,
+    errors: list[str],
+) -> None:
+    rel_repo = path.relative_to(repo_root)
+    rel_skill = path.relative_to(skill_dir).as_posix()
+    allow_dot_warning = rel_skill in ("SKILL.md", "templates/progress-template.md")
+
+    for line_no, line in enumerate(content.splitlines(), start=1):
+        if BARE_RELATIVE_WORKSPACE_RE.search(line):
+            errors.append(
+                f"{rel_repo}:{line_no}: bare relative 'ai-learning-workspace/' is forbidden; "
+                "use global '~/Documents/ai-learning-workspace/' instead"
+            )
+        if DOT_RELATIVE_WORKSPACE_RE.search(line):
+            if allow_dot_warning and ("禁止" in line or "严禁" in line):
+                continue
+            errors.append(
+                f"{rel_repo}:{line_no}: forbidden relative './ai-learning-workspace/' path; "
+                "use global '~/Documents/ai-learning-workspace/' instead"
+            )
+
+
 def validate_repo(repo_root: Path) -> list[str]:
     errors: list[str] = []
     skill_dir = repo_root / "skills" / SKILL_NAME
@@ -209,13 +331,22 @@ def validate_repo(repo_root: Path) -> list[str]:
     if not skill_dir.is_dir():
         return [f"Missing skill directory: {skill_dir}"]
 
-    # 1. Zero executable scripts inside the installable skill directory
+    # 1. Zero executable scripts, zero HTML files, and allowlist-only extensions inside skill directory
     for path in sorted(skill_dir.rglob("*")):
-        if path.is_file() and path.suffix.lower() in FORBIDDEN_SCRIPT_EXTS:
-            rel = path.relative_to(repo_root)
+        if not path.is_file():
+            continue
+        ext = path.suffix.lower()
+        rel = path.relative_to(repo_root)
+        if ext in FORBIDDEN_SCRIPT_EXTS:
             errors.append(f"Executable script not allowed inside skill directory: {rel}")
+        elif ext in FORBIDDEN_WEB_EXTS:
+            errors.append(f"HTML file not allowed inside skill directory: {rel}")
+        elif ext not in ALLOWED_SKILL_EXTS:
+            errors.append(
+                f"Unsupported file extension inside skill directory (only .md/.yaml/.yml allowed): {rel}"
+            )
 
-    # 2. Validate SKILL.md frontmatter, line budget, and v1.0.1 runtime invariants
+    # 2. Validate SKILL.md frontmatter, line budget, and v1.0.1 / v1.1.0 runtime invariants
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
         errors.append("Missing skills/learn-ai-with-agent/SKILL.md")
@@ -241,7 +372,9 @@ def validate_repo(repo_root: Path) -> list[str]:
                 )
             slug = fm.get("slug", "")
             if not slug or not (2 <= len(slug) <= 128) or not SLUG_RE.match(slug):
-                errors.append(f"SKILL.md frontmatter slug must be valid kebab-case (2-128 chars), got '{slug}'")
+                errors.append(
+                    f"SKILL.md frontmatter slug must be valid kebab-case (2-128 chars), got '{slug}'"
+                )
             if not fm.get("displayName", "").strip():
                 errors.append("SKILL.md frontmatter displayName is required for SkillHub")
             ver = fm.get("version", "")
@@ -250,6 +383,9 @@ def validate_repo(repo_root: Path) -> list[str]:
         for marker, label in REQUIRED_SKILL_MARKERS:
             if marker not in skill_text:
                 errors.append(f"SKILL.md missing required v1.0.1 invariant ({label}): '{marker}'")
+        for marker, label in REQUIRED_V11_SKILL_MARKERS:
+            if marker not in skill_text:
+                errors.append(f"SKILL.md missing required v1.1.0 invariant ({label}): '{marker}'")
 
     # 3. Validate required support files exist and are non-empty
     for rel_support in REQUIRED_SUPPORT_FILES:
@@ -257,7 +393,7 @@ def validate_repo(repo_root: Path) -> list[str]:
         if not support_path.is_file() or not support_path.read_text(encoding="utf-8").strip():
             errors.append(f"Missing or empty support file: skills/{SKILL_NAME}/{rel_support}")
 
-    # 4. Validate curriculum/index.yaml and all referenced levels
+    # 4. Validate curriculum/index.yaml, referenced levels, core diagrams, and scenarios
     index_path = skill_dir / "curriculum" / "index.yaml"
     if index_path.is_file():
         index_data = parse_index_yaml(index_path.read_text(encoding="utf-8"))
@@ -266,10 +402,13 @@ def validate_repo(repo_root: Path) -> list[str]:
 
         tracks = index_data.get("tracks", [])
         levels = index_data.get("levels", [])
+        scenarios = index_data.get("scenarios", [])
         if not tracks:
             errors.append("curriculum/index.yaml defines no tracks")
         if not levels:
             errors.append("curriculum/index.yaml defines no levels")
+        if not isinstance(scenarios, list) or not scenarios:
+            errors.append("curriculum/index.yaml defines no scenarios")
 
         track_levels_map: dict[str, set[str]] = {}
         seen_ids: set[str] = set()
@@ -327,13 +466,63 @@ def validate_repo(repo_root: Path) -> list[str]:
                     errors.append(f"Level '{lid}' ({rel_file}) missing required section: {heading}")
             if "通关标准" not in lvl_text:
                 errors.append(f"Level '{lid}' ({rel_file}) missing grading rubric marker: 通关标准")
-            if BARE_RELATIVE_WORKSPACE_RE.search(lvl_text):
+            if lid in CORE_DIAGRAM_LEVELS:
+                diagram_err = _validate_core_lecture_diagram(lvl_text)
+                if diagram_err:
+                    errors.append(f"Level '{lid}' ({rel_file}) {diagram_err}")
+            if lid in FLAGSHIP_VISUAL_LEVELS and "画个互动图" not in lvl_text:
                 errors.append(
-                    f"Level '{lid}' ({rel_file}) uses bare relative 'ai-learning-workspace/my-toolkit/' "
-                    f"instead of global '~/Documents/ai-learning-workspace/my-toolkit/'"
+                    f"Flagship level '{lid}' ({rel_file}) missing interactive visual prompt: '画个互动图'"
                 )
 
-    # 5. Forbidden affiliate/shortener URL scan + relative link checks
+        # Validate scenarios
+        seen_scenario_ids: set[str] = set()
+        scenarios_root = (skill_dir / "scenarios").resolve()
+        for scn in (scenarios if isinstance(scenarios, list) else []):
+            sid = scn.get("id")
+            if not sid or not isinstance(sid, str):
+                errors.append("curriculum/index.yaml has a scenario missing 'id'")
+                continue
+            if sid in seen_scenario_ids:
+                errors.append(f"Duplicate scenario id in index.yaml: {sid}")
+            seen_scenario_ids.add(sid)
+
+            sname = scn.get("name")
+            if not sname or not isinstance(sname, str) or not sname.strip():
+                errors.append(f"Scenario '{sid}' missing 'name' in index.yaml")
+
+            keywords = scn.get("keywords")
+            if (
+                not isinstance(keywords, list)
+                or not keywords
+                or not all(isinstance(kw, str) and kw.strip() for kw in keywords)
+            ):
+                errors.append(f"Scenario '{sid}' must define a non-empty 'keywords' list in index.yaml")
+
+            rel_file = scn.get("file")
+            if not rel_file or not isinstance(rel_file, str):
+                errors.append(f"Scenario '{sid}' missing 'file' path in index.yaml")
+                continue
+
+            scn_path = (skill_dir / rel_file).resolve()
+            try:
+                scn_path.relative_to(scenarios_root)
+            except ValueError:
+                errors.append(f"Scenario '{sid}' file must be inside scenarios/: {rel_file}")
+                continue
+
+            if not scn_path.is_file():
+                errors.append(f"Scenario '{sid}' file does not exist: {rel_file}")
+                continue
+
+            scn_text = scn_path.read_text(encoding="utf-8")
+            for heading in REQUIRED_SCENARIO_SECTIONS:
+                if heading not in scn_text:
+                    errors.append(
+                        f"Scenario '{sid}' ({rel_file}) missing required section: {heading}"
+                    )
+
+    # 5. Forbidden affiliate/shortener URL scan, workspace relative path checks, and relative link checks
     scan_paths: list[Path] = [p for p in skill_dir.rglob("*") if p.is_file()]
     readme = repo_root / "README.md"
     if readme.is_file():
@@ -350,8 +539,10 @@ def validate_repo(repo_root: Path) -> list[str]:
             if bad_url in content:
                 rel = path.relative_to(repo_root)
                 errors.append(f"Forbidden URL '{bad_url}' found in {rel}")
-        if path.suffix.lower() == ".md" and path != readme:
-            _check_relative_links(path, repo_root, errors, must_stay_within=skill_dir)
+        if path != readme:
+            _check_workspace_paths(path, content, skill_dir, repo_root, errors)
+            if path.suffix.lower() == ".md":
+                _check_relative_links(path, repo_root, errors, must_stay_within=skill_dir)
 
     return errors
 
@@ -371,7 +562,9 @@ def main() -> int:
     print(
         f"VALIDATION PASSED: version={index_data.get('curriculum_version')}, "
         f"tracks={len(index_data.get('tracks', []))}, "
-        f"levels={len(index_data.get('levels', []))}, scripts_in_skill=0"
+        f"levels={len(index_data.get('levels', []))}, "
+        f"scenarios={len(index_data.get('scenarios', []))}, "
+        "scripts_in_skill=0, html_in_skill=0"
     )
     return 0
 
